@@ -1,0 +1,223 @@
+// Einfaches Java-Konsolenprojekt
+// Funktionen: PIN-Login, Kontoverwaltung, Überweisung mit IBAN
+// Ziel: Übung von Kontrollstrukturen, Benutzereingaben und Validierung
+
+import java.util.Scanner;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+public class BankSimulator {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        NumberFormat euro = NumberFormat.getCurrencyInstance(Locale.GERMANY);
+
+        double kontostand = 0.0;
+
+        String name = "";
+
+        String iban = "";
+        String empfengear = "";
+        String verwendungsZweck = "";
+        Double uberweisungsBetrag =0.0;
+
+        String letzteAktion = "nichts";
+        double letzterBetrag = 0.0;
+        double kontostandDanach = kontostand;
+        boolean läuft = true;
+
+        int pin = 1234;
+        int versuche = 3;
+        boolean eingeloggt = false;
+
+        System.out.println("Bitte gib deinen Namen ein");
+        name = sc.nextLine();
+        System.out.println ("Hallo " + name);
+
+        // PIN-Abfrage mit maximal 3 Versuchen
+
+        while (versuche > 0) {
+            System.out.println(name + " Gib dein Pin an, du hast " + versuche + " versuche. ");
+            int pinTwo = sc.nextInt();
+            if (pinTwo == pin) {
+                System.out.println("Du bist eingeloggt");
+                eingeloggt = true;
+                break;
+                
+            }else{
+                versuche--;
+                System.out.println("Versuchen sie es erneut, sie haben " + versuche + " versuche ");
+            }
+            
+        }if (eingeloggt == false) {
+            System.out.println(name + " Du hast dein Konto vorübergehend gesperrt weil du dein Pin falsch einegegeben hast ");
+            sc.close();
+            return;
+            
+        }
+
+        // Hauptmenü läuft solange, bis der Benutzer Beenden wählt
+
+        while (läuft) {
+            System.out.println("Hallo " + name);
+            System.out.println("1 Dein Kontostand ");
+            System.out.println("2 Einzahlen ");
+            System.out.println("3 Auszahlen ");
+            System.out.println("4 Beenden ");
+            System.out.println("5 Letzte Transaktion anzeigen ");
+            System.out.println("6 Pin ändern");
+            System.out.println("7 Überweisung");
+
+            int wahl = sc.nextInt();
+
+            if (wahl == 1) {
+                System.out.println("Kontostand " + euro.format(kontostand));
+                
+            }else if (wahl == 2) {
+                 System.out.println("Betrag :");
+                 double betrag = sc.nextDouble();
+                 
+                 if (betrag <= 0) {
+                    System.out.println("Betrag muss größer als 0 sein!");
+                    continue;
+                    
+                }
+                kontostand = kontostand + betrag;
+                System.out.println("Aktueller Kontostand: " + euro.format(kontostand));
+
+                letzteAktion = "Einzahlung";
+                letzterBetrag = betrag;
+                kontostandDanach = kontostand;
+
+                
+            }else if (wahl == 3) {
+                System.out.println("Betrag : ");
+                double betrag = sc.nextDouble();
+
+                 if (betrag <= 0) {
+                    System.out.println("Betrag muss größer als 0 sein!");
+                    continue;
+                 }
+
+             if (betrag > kontostand) {
+                System.out.println("Dein betrag " + euro.format(betrag) + " ist zu hoch!");
+                System.out.println("Aktueller Kontostand: " + euro.format(kontostand));
+
+                
+            }else{
+                kontostand = kontostand - betrag;
+                System.out.println("Aktueller Kontostand: " + euro.format(kontostand));
+
+                letzteAktion = "Auszahlung";
+                letzterBetrag = betrag;
+                kontostandDanach = kontostand;
+
+                }
+            
+             }else if (wahl == 4) {
+                läuft = false;
+                System.out.println("Du hast die Programm beendet");
+                
+            }else if (wahl == 5) {
+                System.out.println("Aktion :" + letzteAktion);
+                System.out.println("Dein Letzter Betrag " + euro.format(letzterBetrag));
+                System.out.println("Kontostand dannach " + euro.format(kontostandDanach));
+                
+            }else if (wahl == 6) {
+                System.out.println("alte PIN eingeben");
+                int altePin = sc.nextInt();
+
+                if (altePin != pin) {
+                    System.out.println("Falsche PIN! PIN wird nicht geändert. ");
+                    continue;
+                }
+
+                System.out.println("Gib deine neue Pin an");
+                int neuePin = sc.nextInt();
+
+                System.out.println("Gib die neue PIN nochmal an:");
+                int neuePinTwo = sc.nextInt();
+
+                if (neuePin != neuePinTwo) {
+                    System.out.println("PIN stimmt nicht überein. Abgebrochen.");
+                    continue;
+                    
+                }
+                if (neuePin < 1000 || neuePin > 9999) {
+                    System.out.println("PIN muss 4-stellig sein 1000-9999");
+                    continue;    
+                }
+                pin = neuePin;
+                System.out.println("Pin erfolgreich geändert");
+            
+                
+            }else if (wahl == 7) {
+
+                sc.nextLine();
+
+                System.out.println("Empänger Name");
+                 empfengear = sc.nextLine();
+
+                System.out.println("IBAN (DE...)");
+                iban = sc.nextLine();
+
+                if (!iban.startsWith("DE") || iban.length() != 22) {
+                    System.out.println("IBAN ungültig Format: DE + 20 Zahlen.");
+                    continue;
+                    
+                }
+                for(int i = 2; i < 22; i++){
+                    if ( !Character.isDigit(iban.charAt(i)))
+                     {
+                        System.out.println("IBAN ungültig Nach DE dürfen nur Zahlen stehen.");
+                        System.out.println("Eine Überweisung ohne gültige IBAN ist nicht zulässig, daher wird der Ablauf bei fehlerhafter Eingabe direkt abgebrochen.");
+                        return;
+                        
+                    }
+                }
+
+
+                System.out.println("Verwendungszweck");
+                verwendungsZweck = sc.nextLine();
+
+                System.out.println("Betrag");
+                uberweisungsBetrag = sc.nextDouble();
+
+                if (uberweisungsBetrag <= 0) {
+                    System.out.println("Betrag muss größer als 0 sein!");
+                    continue;
+                    
+                }
+                if (uberweisungsBetrag > kontostand) {
+                    System.out.println("Nicht genug Geld. Kontostand: " + euro.format(kontostand));
+                    continue;
+                    
+                }
+
+                kontostand = kontostand - uberweisungsBetrag;
+
+                letzteAktion = "Überweisung";
+                letzterBetrag = uberweisungsBetrag;
+                kontostandDanach = kontostand;
+
+                System.out.println("Überweisung erfolgreich ");
+                System.out.println("An " + empfengear);
+                System.out.println("IBAN" + iban);
+                System.out.println("Zweck " + verwendungsZweck);
+                System.out.println("Neuer Kontostand " + euro.format(kontostand));
+
+  
+            }else{
+                System.out.println("Falsche eingabe");
+            }
+
+
+
+            
+        }sc.close();
+    }
+}
+
+        
+
